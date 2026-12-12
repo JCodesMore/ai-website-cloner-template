@@ -35,7 +35,7 @@ a private contact method. Do not post vulnerability details there.
 Security reports may cover:
 
 - Code and dependencies shipped on the `master` branch
-- Helper and synchronization scripts under `scripts/`
+- Helper scripts under `scripts/`
 - Repository configuration or defaults that could make generated projects
   insecure
 - AI-agent instructions that introduce a concrete security vulnerability
