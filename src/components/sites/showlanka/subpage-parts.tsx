@@ -73,6 +73,7 @@ export function PackageCard({ tour, hidden }: { tour: Tour; hidden?: boolean }) 
           </div>
         </div>
         <div className="col-sm-6 col-12 text-content">
+          {tour.discount && <span className="package-discount-badge">{tour.discount}</span>}
           <h3>{tour.title}</h3>
           <p>{tourBlurb(tour)}</p>
           <Link href={`/${tour.slug}`} className="btn common-btn">
