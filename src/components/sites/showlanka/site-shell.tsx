@@ -5,10 +5,14 @@ import { Analytics } from "./analytics";
 import { PageTransitions, Preloader } from "./page-effects";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { getMediaOverrides } from "@/lib/server/media";
+import { MediaProvider } from "./media";
 
 /** Chrome shared by every showlanka.com route: preloader, header, footer. */
-export function SiteShell({ children }: { children: ReactNode }) {
+export async function SiteShell({ children }: { children: ReactNode }) {
+  const media = await getMediaOverrides();
   return (
+    <MediaProvider value={media}>
     <div className="sl">
       <Preloader />
       <PageTransitions />
@@ -19,5 +23,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <SiteFooter />
       <Analytics />
     </div>
+    </MediaProvider>
   );
 }

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Edit article" };
 
 export default async function EditNewsPage({ params }: PageProps<"/admin/news/[slug]">) {
   const { slug } = await params;
-  const entry = adminNews().find((e) => e.item.slug === slug);
+  const entry = (await adminNews()).find((e) => e.item.slug === slug);
   if (!entry) notFound();
 
   return (

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { faqPage } from "@/components/sites/showlanka/content/pages";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = { title: faqPage.seoTitle, description: faqPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/faqs");
 
 export default function FaqPage() {
   return (

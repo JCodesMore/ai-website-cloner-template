@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Enquiry" };
 
 export default async function EnquiryPage({ params }: PageProps<"/admin/enquiries/[id]">) {
   const { id } = await params;
-  const e = getEnquiry(Number(id));
+  const e = await getEnquiry(Number(id));
   if (!e) notFound();
 
   const phone = e.telephone.replace(/[^\d+]/g, "");

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { BonanzaCarousel } from "@/components/sites/showlanka/bonanza";
 import { bonanzaPage } from "@/components/sites/showlanka/content/pages";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = { title: bonanzaPage.seoTitle, description: bonanzaPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/sweet-bonanza");
 
 export default function SweetBonanzaPage() {
   return (

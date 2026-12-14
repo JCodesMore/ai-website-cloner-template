@@ -3,8 +3,9 @@ import { ContactForm } from "@/components/sites/showlanka/contact-form";
 import { contactPage } from "@/components/sites/showlanka/content/pages";
 import { DeferredIframe } from "@/components/sites/showlanka/deferred-iframe";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = { title: contactPage.seoTitle, description: contactPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/contact");
 
 export default function ContactPage() {
   return (

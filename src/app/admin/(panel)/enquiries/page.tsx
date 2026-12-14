@@ -16,8 +16,10 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
   const status = one(sp.status);
   const q = one(sp.q).trim();
   const page = Math.max(1, parseInt(one(sp.page), 10) || 1);
-  const { items, total } = listEnquiries({ status, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE });
-  const counts = statusCounts();
+  const [{ items, total }, counts] = await Promise.all([
+    listEnquiries({ status, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+    statusCounts(),
+  ]);
   const all = Object.values(counts).reduce((s, n) => s + (n ?? 0), 0);
   const href = (p: Record<string, string | number>) => {
     const params = new URLSearchParams();

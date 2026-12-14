@@ -1,10 +1,10 @@
-import { createHash, createHmac } from "node:crypto";
-import { getDb, TIME_ZONE } from "./db";
+import { createHmac, createHash } from "node:crypto";
+import { createClient, createPublicClient } from "@/lib/supabase/server";
+import { check, TIME_ZONE } from "./db";
 
 // Cookieless analytics: a visitor is a hash of IP + user agent with a salt that changes
 // daily, so nothing is stored on the visitor's device and raw IPs are never saved.
 
-const SESSION_GAP_MS = 30 * 60 * 1000;
 const BOT_UA = /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|monitor|curl|wget|python|axios|node-fetch/i;
 
 export const dayKey = (ms: number) =>
@@ -71,35 +71,30 @@ export type PageviewInput = {
   ip: string;
 };
 
-export function recordPageview(v: PageviewInput) {
-  const db = getDb();
-  const now = Date.now();
-  const visitor = visitorId(v.ip, v.ua, now);
-  const last = db
-    .prepare("SELECT session_id, created_at FROM pageviews WHERE visitor_id = ? ORDER BY created_at DESC LIMIT 1")
-    .get(visitor) as { session_id: string; created_at: number } | undefined;
-  const isEntry = !last || now - last.created_at > SESSION_GAP_MS;
-  const session = isEntry ? createHash("sha256").update(`${visitor}|${now}`).digest("hex").slice(0, 24) : last.session_id;
-  db.prepare(
-    `INSERT INTO pageviews (created_at, visitor_id, session_id, path, referrer_host, source, utm_source, utm_medium, utm_campaign, country, device, browser, is_entry)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    now, visitor, session, v.path.slice(0, 300), v.referrerHost, sourceOf(v.referrerHost, v.utmSource),
-    v.utmSource.slice(0, 100), v.utmMedium.slice(0, 100), v.utmCampaign.slice(0, 100),
-    v.country.slice(0, 2).toUpperCase(), deviceOf(v.ua), browserOf(v.ua), isEntry ? 1 : 0,
-  );
+/** Sessions (30 minutes of inactivity ends one) are worked out by the database function. */
+export async function recordPageview(v: PageviewInput) {
+  const res = await createPublicClient().rpc("record_pageview", {
+    p_visitor: visitorId(v.ip, v.ua),
+    p_path: v.path.slice(0, 300),
+    p_referrer_host: v.referrerHost,
+    p_source: sourceOf(v.referrerHost, v.utmSource),
+    p_utm_source: v.utmSource.slice(0, 100),
+    p_utm_medium: v.utmMedium.slice(0, 100),
+    p_utm_campaign: v.utmCampaign.slice(0, 100),
+    p_country: v.country.slice(0, 2).toUpperCase(),
+    p_device: deviceOf(v.ua),
+    p_browser: browserOf(v.ua),
+  });
+  check(res, "record pageview");
 }
 
 /** Where this visitor's current session began (for attributing an enquiry). */
-export function sessionOrigin(ip: string, ua: string) {
+export async function sessionOrigin(ip: string, ua: string) {
   const visitor = visitorId(ip, ua);
-  const entry = getDb()
-    .prepare(
-      `SELECT p.source, p.referrer_host, p.path FROM pageviews p
-       WHERE p.session_id = (SELECT session_id FROM pageviews WHERE visitor_id = ? ORDER BY created_at DESC LIMIT 1)
-       ORDER BY p.created_at ASC LIMIT 1`,
-    )
-    .get(visitor) as { source: string; referrer_host: string; path: string } | undefined;
+  const rows = check(await createPublicClient().rpc("session_origin", { p_visitor: visitor }), "session origin") as
+    | { source: string; referrer_host: string; path: string }[]
+    | null;
+  const entry = rows?.[0];
   return { visitor, source: entry?.source ?? "", referrer: entry?.referrer_host ?? "", landingPage: entry?.path ?? "" };
 }
 
@@ -125,56 +120,52 @@ export function rangeStart(days: number, now = Date.now()) {
   return utcMidnight - tzOffset(utcMidnight) - (days - 1) * 86400000;
 }
 
-export function totals(from: number, to = Date.now()): Totals {
-  const db = getDb();
-  const t = db
-    .prepare(
-      `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions
-       FROM pageviews WHERE created_at >= ? AND created_at < ?`,
-    )
-    .get(from, to) as { views: number; visitors: number; sessions: number };
-  const single = db
-    .prepare(
-      `SELECT COUNT(*) AS n FROM (SELECT session_id FROM pageviews WHERE created_at >= ? AND created_at < ?
-       GROUP BY session_id HAVING COUNT(*) = 1)`,
-    )
-    .get(from, to) as { n: number };
-  const enq = db.prepare("SELECT COUNT(*) AS n FROM enquiries WHERE created_at >= ? AND created_at < ?").get(from, to) as { n: number };
-  return { ...t, bounceRate: t.sessions ? single.n / t.sessions : 0, enquiries: enq.n };
+const iso = (ms: number) => new Date(ms).toISOString();
+
+export async function totals(from: number, to = Date.now()): Promise<Totals> {
+  const supabase = await createClient();
+  const rows = check(await supabase.rpc("analytics_totals", { p_from: iso(from), p_to: iso(to) }), "analytics totals") as
+    | { views: number; visitors: number; sessions: number; single_sessions: number; enquiries: number }[]
+    | null;
+  const t = rows?.[0] ?? { views: 0, visitors: 0, sessions: 0, single_sessions: 0, enquiries: 0 };
+  const sessions = Number(t.sessions);
+  return {
+    views: Number(t.views),
+    visitors: Number(t.visitors),
+    sessions,
+    bounceRate: sessions ? Number(t.single_sessions) / sessions : 0,
+    enquiries: Number(t.enquiries),
+  };
 }
 
-export function daily(days: number): DailyPoint[] {
+export async function daily(days: number): Promise<DailyPoint[]> {
   const from = rangeStart(days);
-  const rows = getDb()
-    .prepare("SELECT created_at, visitor_id FROM pageviews WHERE created_at >= ?")
-    .all(from) as { created_at: number; visitor_id: string }[];
-  const buckets = new Map<string, { views: number; visitors: Set<string> }>();
-  for (let i = 0; i < days; i++) buckets.set(dayKey(from + i * 86400000 + 43200000), { views: 0, visitors: new Set() });
-  for (const r of rows) {
-    const b = buckets.get(dayKey(r.created_at));
-    if (!b) continue;
-    b.views += 1;
-    b.visitors.add(r.visitor_id);
-  }
-  return [...buckets].map(([day, b]) => ({ day, views: b.views, visitors: b.visitors.size }));
+  const supabase = await createClient();
+  const rows = (check(await supabase.rpc("analytics_daily", { p_from: iso(from), p_tz: TIME_ZONE }), "analytics daily") ?? []) as {
+    day: string;
+    views: number;
+    visitors: number;
+  }[];
+  const byDay = new Map(rows.map((r) => [r.day, r]));
+  return Array.from({ length: days }, (_, i) => {
+    const day = dayKey(from + i * 86400000 + 43200000);
+    const r = byDay.get(day);
+    return { day, views: Number(r?.views ?? 0), visitors: Number(r?.visitors ?? 0) };
+  });
 }
 
 type Dimension = "path" | "source" | "country" | "device" | "browser";
 
 /** Top values of a dimension. Sources count sessions (entry pageviews); the rest count views. */
-export function top(dimension: Dimension, from: number, limit = 8): Ranked[] {
-  const entryOnly = dimension === "source" ? "AND is_entry = 1" : "";
-  return getDb()
-    .prepare(
-      `SELECT ${dimension} AS label, COUNT(*) AS value FROM pageviews
-       WHERE created_at >= ? ${entryOnly} GROUP BY ${dimension} ORDER BY value DESC LIMIT ?`,
-    )
-    .all(from, limit) as Ranked[];
+export async function top(dimension: Dimension, from: number, limit = 8): Promise<Ranked[]> {
+  const supabase = await createClient();
+  const rows = (check(await supabase.rpc("analytics_top", { p_dimension: dimension, p_from: iso(from), p_limit: limit }), "analytics top") ?? []) as {
+    label: string | null;
+    value: number;
+  }[];
+  return rows.map((r) => ({ label: r.label ?? "", value: Number(r.value) }));
 }
 
-export function liveVisitors() {
-  const r = getDb()
-    .prepare("SELECT COUNT(DISTINCT visitor_id) AS n FROM pageviews WHERE created_at >= ?")
-    .get(Date.now() - 5 * 60 * 1000) as { n: number };
-  return r.n;
+export async function liveVisitors() {
+  return (await totals(Date.now() - 5 * 60 * 1000)).visitors;
 }

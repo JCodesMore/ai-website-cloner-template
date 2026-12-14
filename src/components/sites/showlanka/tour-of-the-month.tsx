@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ASSETS } from "./data";
+import { BgImage } from "./media";
 
 const SPEED = 0.6;
 
@@ -29,13 +30,7 @@ export function TourOfTheMonth() {
   return (
     <section className="special-tour-section">
       <article className="fullpage-container">
-        <div
-          ref={bgRef}
-          className="bg-image-container"
-          role="img"
-          aria-label="Tour of the month"
-          style={{ backgroundImage: `url('${ASSETS}/images/lotus-tower.jpg')` }}
-        />
+        <BgImage ref={bgRef} className="bg-image-container" label="Tour of the month" url={`${ASSETS}/images/lotus-tower.jpg`} />
         <div className="flex flex-col text-content">
           <p className="uppercase-subtitle border-after">Discover Unforgettable Adventures</p>
           <h2 className="section-title">Tour of the month</h2>

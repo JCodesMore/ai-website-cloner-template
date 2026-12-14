@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { termsPage } from "@/components/sites/showlanka/content/pages";
 import { SOURCE } from "@/components/sites/showlanka/data";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = { title: termsPage.seoTitle, description: termsPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/terms-and-conditions");
 
 export default function TermsPage() {
   return (

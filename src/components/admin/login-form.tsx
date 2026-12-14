@@ -11,8 +11,8 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      <Field label="Username">
-        <input name="username" autoComplete="username" required autoFocus className={inputClass} />
+      <Field label="Email">
+        <input name="email" type="email" autoComplete="username" required autoFocus className={inputClass} />
       </Field>
       <Field label="Password">
         <span className="relative block">

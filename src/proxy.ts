@@ -1,25 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/server/auth";
+import { updateSession } from "@/lib/supabase/proxy";
 
-/** First gate for /admin: no valid session cookie → login page. Pages and actions re-check. */
-export function proxy(request: NextRequest) {
+/**
+ * First gate for /admin: refreshes the Supabase session and sends signed-out visitors to the
+ * login page. Pages, Server Actions and the upload route re-check that the user is an admin.
+ */
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const signedIn = verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
-  const isLogin = pathname === "/admin/login";
+  const { response, signedIn } = await updateSession(request);
 
-  if (!signedIn && !isLogin) {
-    const url = new URL("/admin/login", request.url);
-    if (pathname !== "/admin") url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
+  if (pathname.startsWith("/admin")) {
+    const isLogin = pathname === "/admin/login";
+    if (!signedIn && !isLogin) {
+      const url = new URL("/admin/login", request.url);
+      if (pathname !== "/admin") url.searchParams.set("next", pathname);
+      return withCookies(NextResponse.redirect(url), response);
+    }
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Cache-Control", "no-store");
   }
-  if (signedIn && isLogin) return NextResponse.redirect(new URL("/admin", request.url));
-
-  const response = NextResponse.next();
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  response.headers.set("Cache-Control", "no-store");
   return response;
 }
 
+/** Keep any refreshed session cookies when redirecting. */
+function withCookies(target: NextResponse, source: NextResponse) {
+  source.cookies.getAll().forEach((c) => target.cookies.set(c));
+  return target;
+}
+
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
 };

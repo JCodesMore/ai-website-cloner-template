@@ -4,8 +4,10 @@ import { HandshakeIcon, HikingIcon, SmileIcon } from "@/components/sites/showlan
 import { upload } from "@/components/sites/showlanka/site-link";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
 import { TeamSection } from "@/components/sites/showlanka/team-cards";
+import { pageMetadata } from "@/lib/server/seo";
+import { BgImage } from "@/components/sites/showlanka/media";
 
-export const metadata: Metadata = { title: aboutPage.seoTitle, description: aboutPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/about");
 
 const visionIcons = {
   handshake: { icon: <HandshakeIcon />, className: "" },
@@ -29,12 +31,7 @@ export default function AboutPage() {
           <h2 className="section-title">Our Story</h2>
           <article className="col-12 twothirdcol-container">
             <div className="row twocol-inner flex flex-1">
-              <div
-                className="col-lg-4 col-12 bg-image-container"
-                role="img"
-                aria-label={story.title}
-                style={{ backgroundImage: `url('${upload(story.image)}')` }}
-              />
+              <BgImage className="col-lg-4 col-12 bg-image-container" label={story.title} url={upload(story.image)} />
               <div className="col-lg-8 col-12 text-content">
                 <h3>{story.title}</h3>
                 {story.paragraphs.map((p) => (

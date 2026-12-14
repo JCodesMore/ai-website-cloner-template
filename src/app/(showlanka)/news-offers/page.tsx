@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { newsHero } from "@/components/sites/showlanka/content/news";
 import { PlayIcon } from "@/components/sites/showlanka/icons";
+import { BgImage } from "@/components/sites/showlanka/media";
 import { upload } from "@/components/sites/showlanka/site-link";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
 import { getNews } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = {
-  title:
-    "Sri Lanka Travel News and Holiday Offers: Local Insights, Seasonal Ideas and Practical Tips for Your Next Island Adventure | Show Lanka Tours",
-  description: "Sri Lanka tourism news and travel updates from Show Lanka Tours.",
-};
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/news-offers");
 
 export default async function NewsPage() {
   const news = await getNews();
@@ -30,12 +28,7 @@ export default async function NewsPage() {
                 <div key={item.slug} className="col-lg-6 col-12 news-list-container">
                   <article className="row">
                     <div className="col-12 flex flex-1 inner-wrapper">
-                      <div
-                        className="image-container"
-                        role="img"
-                        aria-label={item.title}
-                        style={item.card || item.hero ? { backgroundImage: `url('${upload(item.card || item.hero)}')` } : undefined}
-                      >
+                      <BgImage className="image-container" label={item.title} url={item.card || item.hero ? upload(item.card || item.hero) : ""}>
                         {item.video && (
                           <Link
                             href={`/${item.slug}#video-player`}
@@ -47,7 +40,7 @@ export default async function NewsPage() {
                             </span>
                           </Link>
                         )}
-                      </div>
+                      </BgImage>
                       <div className="text-content flex-col">
                         <h3>
                           <Link href={`/${item.slug}`}>{item.title}</Link>

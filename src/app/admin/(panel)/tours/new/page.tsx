@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "New tour" };
 
 export default async function NewTourPage({ searchParams }: PageProps<"/admin/tours/new">) {
   const { from } = await searchParams;
-  const tours = adminTours();
+  const tours = await adminTours();
   const source = typeof from === "string" ? tours.find((e) => e.item.slug === from)?.item : undefined;
   const initial = source ? { ...tourToDraft(source), title: `${source.title} (copy)`, slug: "", code: "" } : emptyTour();
 

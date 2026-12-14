@@ -6,13 +6,18 @@ import { daily, liveVisitors, rangeStart, totals } from "@/lib/server/analytics"
 import { adminNews, adminTours } from "@/lib/server/content";
 import { listEnquiries, statusCounts } from "@/lib/server/enquiries";
 
-export default function DashboardPage() {
-  const today = totals(rangeStart(1));
-  const week = totals(rangeStart(7));
-  const counts = statusCounts();
-  const recent = listEnquiries({ limit: 6 }).items;
-  const tours = adminTours();
-  const news = adminNews();
+export default async function DashboardPage() {
+  const [today, week, live, chart, counts, recentList, tours, news] = await Promise.all([
+    totals(rangeStart(1)),
+    totals(rangeStart(7)),
+    liveVisitors(),
+    daily(14),
+    statusCounts(),
+    listEnquiries({ limit: 6 }),
+    adminTours(),
+    adminNews(),
+  ]);
+  const recent = recentList.items;
 
   return (
     <>
@@ -37,7 +42,7 @@ export default function DashboardPage() {
         <StatTile label="Visitors today" value={compact(today.visitors)} hint={`${compact(today.views)} pageviews`} />
         <StatTile label="Visitors, last 7 days" value={compact(week.visitors)} hint={`${compact(week.views)} pageviews`} />
         <StatTile label="New enquiries" value={counts.new ?? 0} hint={`${week.enquiries} in the last 7 days`} />
-        <StatTile label="On the site now" value={liveVisitors()} hint="Active in the last 5 minutes" />
+        <StatTile label="On the site now" value={live} hint="Active in the last 5 minutes" />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
@@ -50,7 +55,7 @@ export default function DashboardPage() {
             </Link>
           }
         >
-          <TrafficChart data={daily(14)} height={180} />
+          <TrafficChart data={chart} height={180} />
         </Card>
 
         <Card

@@ -1,14 +1,14 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { Hero } from "./content/pages";
 import type { Tour } from "./content/types";
 import { upload } from "./site-link";
+import { BgImage, SiteImg } from "./media";
 
 /** Full-width sub-page header image, optionally with the overlay title block. */
 export function SubPageHero({ hero }: { hero: Hero }) {
   return (
     <section className="flex carousel-content sub-page">
-      <img src={upload(hero.image)} alt={hero.alt} fetchPriority="high" />
+      <SiteImg src={upload(hero.image)} alt={hero.alt} fetchPriority="high" />
       {hero.title && (
         <>
           <div className="sub-page-hero-overlay" />
@@ -54,12 +54,7 @@ export function PackageCard({ tour, hidden }: { tour: Tour; hidden?: boolean }) 
     <div className={`col-lg-6 col-12 package-list-container${hidden ? " hidden" : ""}`}>
       <article className="row inner-wrapper flex flex-1">
         <div className="col-sm-6 col-12">
-          <div
-            className="image-container"
-            role="img"
-            aria-label={tour.title}
-            style={{ backgroundImage: `url('${upload(tour.card)}')` }}
-          >
+          <BgImage className="image-container" label={tour.title} url={upload(tour.card)}>
             <div className="special-content-container">
               <div className="flex-col special-left">
                 <span className="label">Duration</span>
@@ -70,7 +65,7 @@ export function PackageCard({ tour, hidden }: { tour: Tour; hidden?: boolean }) 
                 <span className="value">{tour.cardPrice}</span>
               </div>
             </div>
-          </div>
+          </BgImage>
         </div>
         <div className="col-sm-6 col-12 text-content">
           {tour.discount && <span className="package-discount-badge">{tour.discount}</span>}

@@ -30,9 +30,17 @@ export default async function TrafficPage({ searchParams }: PageProps<"/admin/tr
   const { range } = await searchParams;
   const days = RANGES.find((r) => String(r.days) === range)?.days ?? 30;
   const from = rangeStart(days);
-  const t = totals(from);
   // Compare with the period of the same length just before.
-  const prev = totals(from - days * 86400000, from);
+  const [t, prev, chart, pages, sources, countries, devices, browsers] = await Promise.all([
+    totals(from),
+    totals(from - days * 86400000, from),
+    days > 1 ? daily(days) : Promise.resolve([]),
+    top("path", from, 10),
+    top("source", from, 10),
+    top("country", from, 10),
+    top("device", from, 3),
+    top("browser", from, 6),
+  ]);
   const delta = (now: number, before: number) => {
     if (!before) return now ? "New this period" : "No change";
     const d = (now - before) / before;
@@ -74,27 +82,27 @@ export default async function TrafficPage({ searchParams }: PageProps<"/admin/tr
 
       {days > 1 && (
         <Card title="Pageviews per day" className="mt-6">
-          <TrafficChart data={daily(days)} />
+          <TrafficChart data={chart} />
         </Card>
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card title="Top pages" action={<span className="text-xs text-slate-500">Pageviews</span>}>
-          <BarList items={top("path", from, 10)} />
+          <BarList items={pages} />
         </Card>
         <Card title="Where visitors came from" action={<span className="text-xs text-slate-500">Visits</span>}>
-          <BarList items={top("source", from, 10)} />
+          <BarList items={sources} />
         </Card>
         <Card title="Countries" action={<span className="text-xs text-slate-500">Pageviews</span>}>
-          <BarList items={top("country", from, 10)} format={country} />
+          <BarList items={countries} format={country} />
           <p className="mt-3 text-xs text-slate-500">Countries are known only when the site runs behind Cloudflare or Vercel; otherwise they show as Unknown.</p>
         </Card>
         <div className="grid gap-6">
           <Card title="Devices">
-            <BarList items={top("device", from, 3)} />
+            <BarList items={devices} />
           </Card>
           <Card title="Browsers">
-            <BarList items={top("browser", from, 6)} />
+            <BarList items={browsers} />
           </Card>
         </div>
       </div>

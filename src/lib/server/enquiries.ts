@@ -1,5 +1,6 @@
 import { ENQUIRY_RECIPIENTS } from "@/components/sites/showlanka/enquiry";
-import { getDb } from "./db";
+import { createClient, createPublicClient } from "@/lib/supabase/server";
+import { check, toMs } from "./db";
 import { ENQUIRY_STATUSES, type EnquiryStatus } from "./enquiry-statuses";
 
 export { ENQUIRY_STATUSES, type EnquiryStatus };
@@ -22,62 +23,61 @@ export type Enquiry = {
   source: string;
   referrer: string;
   landing_page: string;
-  email_sent: number;
+  email_sent: boolean;
 };
 
 export type EnquiryInput = Omit<Enquiry, "id" | "created_at" | "status" | "email_sent"> & { visitor_id: string | null };
 
-export function createEnquiry(e: EnquiryInput) {
-  const r = getDb()
-    .prepare(
-      `INSERT INTO enquiries (created_at, name, email, telephone, country, arrival, departure, adults, children, hotel, message, page, visitor_id, source, referrer, landing_page)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      Date.now(), e.name, e.email, e.telephone, e.country, e.arrival, e.departure, e.adults, e.children,
-      e.hotel, e.message, e.page, e.visitor_id, e.source, e.referrer, e.landing_page,
-    );
-  return Number(r.lastInsertRowid);
+type EnquiryRow = Omit<Enquiry, "created_at"> & { created_at: string };
+const fromRow = (r: EnquiryRow): Enquiry => ({ ...r, created_at: toMs(r.created_at) });
+
+/** Saved through a database function, so website visitors never get read access to enquiries. */
+export async function createEnquiry(e: EnquiryInput) {
+  const id = check(await createPublicClient().rpc("submit_enquiry", { e }), "save enquiry");
+  return Number(id);
 }
 
-export function markEmailSent(id: number) {
-  getDb().prepare("UPDATE enquiries SET email_sent = 1 WHERE id = ?").run(id);
+export async function markEmailSent(id: number) {
+  check(await createPublicClient().rpc("mark_enquiry_emailed", { p_id: id }), "mark enquiry emailed");
 }
 
-export function listEnquiries({ status, q, limit = 50, offset = 0 }: { status?: string; q?: string; limit?: number; offset?: number }) {
-  const where: string[] = [];
-  const args: (string | number)[] = [];
-  if (status && (ENQUIRY_STATUSES as readonly string[]).includes(status)) {
-    where.push("status = ?");
-    args.push(status);
-  }
+export async function listEnquiries({ status, q, limit = 50, offset = 0 }: { status?: string; q?: string; limit?: number; offset?: number }) {
+  const supabase = await createClient();
+  let query = supabase.from("enquiries").select("*", { count: "exact" });
+  if (status && (ENQUIRY_STATUSES as readonly string[]).includes(status)) query = query.eq("status", status);
   if (q) {
-    where.push("(name LIKE ? OR email LIKE ? OR country LIKE ? OR message LIKE ?)");
-    const like = `%${q.replace(/[%_]/g, "")}%`;
-    args.push(like, like, like, like);
+    // Strip characters that have meaning in PostgREST filters or LIKE patterns.
+    const term = q.replace(/[%_,()*\\]/g, " ").trim();
+    if (term) query = query.or(["name", "email", "country", "message"].map((c) => `${c}.ilike.%${term}%`).join(","));
   }
-  const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const db = getDb();
-  const items = db.prepare(`SELECT * FROM enquiries ${clause} ORDER BY created_at DESC LIMIT ? OFFSET ?`).all(...args, limit, offset) as Enquiry[];
-  const { n } = db.prepare(`SELECT COUNT(*) AS n FROM enquiries ${clause}`).get(...args) as { n: number };
-  return { items, total: n };
+  const res = await query.order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+  const items = (check(res, "list enquiries") as EnquiryRow[]).map(fromRow);
+  return { items, total: res.count ?? items.length };
 }
 
-export function getEnquiry(id: number) {
-  return getDb().prepare("SELECT * FROM enquiries WHERE id = ?").get(id) as Enquiry | undefined;
+export async function getEnquiry(id: number) {
+  if (!Number.isSafeInteger(id)) return undefined;
+  const supabase = await createClient();
+  const row = check(await supabase.from("enquiries").select("*").eq("id", id).maybeSingle(), "get enquiry") as EnquiryRow | null;
+  return row ? fromRow(row) : undefined;
 }
 
-export function statusCounts() {
-  const rows = getDb().prepare("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status").all() as { status: string; n: number }[];
-  return Object.fromEntries(rows.map((r) => [r.status, r.n])) as Partial<Record<EnquiryStatus, number>>;
+export async function statusCounts() {
+  const supabase = await createClient();
+  const results = await Promise.all(
+    ENQUIRY_STATUSES.map((s) => supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", s)),
+  );
+  return Object.fromEntries(ENQUIRY_STATUSES.map((s, i) => [s, results[i].count ?? 0])) as Partial<Record<EnquiryStatus, number>>;
 }
 
-export function setEnquiryStatus(id: number, status: EnquiryStatus) {
-  getDb().prepare("UPDATE enquiries SET status = ? WHERE id = ?").run(status, id);
+export async function setEnquiryStatus(id: number, status: EnquiryStatus) {
+  const supabase = await createClient();
+  check(await supabase.from("enquiries").update({ status }).eq("id", id), "update enquiry");
 }
 
-export function deleteEnquiry(id: number) {
-  getDb().prepare("DELETE FROM enquiries WHERE id = ?").run(id);
+export async function deleteEnquiry(id: number) {
+  const supabase = await createClient();
+  check(await supabase.from("enquiries").delete().eq("id", id), "delete enquiry");
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

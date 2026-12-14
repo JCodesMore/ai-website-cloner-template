@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Edit tour" };
 
 export default async function EditTourPage({ params }: PageProps<"/admin/tours/[slug]">) {
   const { slug } = await params;
-  const entry = adminTours().find((e) => e.item.slug === slug);
+  const entry = (await adminTours()).find((e) => e.item.slug === slug);
   if (!entry) notFound();
 
   return (

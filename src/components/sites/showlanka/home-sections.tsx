@@ -3,6 +3,7 @@
 import { ASSETS, packages } from "./data";
 import { CertificateIcon, HeartIcon, ShieldIcon } from "./icons";
 import { usePageLoaded } from "./use-page-loaded";
+import { BgImage } from "./media";
 
 export function HomeIntro() {
   const loaded = usePageLoaded();
@@ -49,14 +50,9 @@ export function PackagesSection() {
           {packages.map((pack) => (
             <article key={pack.query} className="col-lg-4 col-12 mainpack-container">
               <div className="row inner-container flex flex-1">
-                <div
-                  className="col-12 bg-image-container"
-                  role="img"
-                  aria-label={pack.title}
-                  style={{ backgroundImage: `url('${ASSETS}/packages/${pack.image}')` }}
-                >
+                <BgImage className="col-12 bg-image-container" label={pack.title} url={`${ASSETS}/packages/${pack.image}`}>
                   <span />
-                </div>
+                </BgImage>
                 <div className="col-12 text-content">
                   <h3>{pack.title}</h3>
                   <a target="_blank" rel="noopener" className="post-readmore-link" href={`/sri-lanka-tours?${pack.query}`}>

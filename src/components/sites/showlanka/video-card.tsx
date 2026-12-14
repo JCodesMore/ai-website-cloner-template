@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PlayIcon } from "./icons";
 import { upload } from "./site-link";
+import { BgImage } from "./media";
 
 type Props = { label: string; image: string; id: string; url: string };
 
@@ -13,7 +14,7 @@ export function VideoCard({ label, image, id, url }: Props) {
     <div className="col-lg-3 col-12 video-review-wrapper">
       <div className="video-container">
         <div className="video-inner-wrapper">
-          <div className="bg-image" role="img" aria-label={label} style={{ backgroundImage: `url('${upload(image)}')` }} />
+          <BgImage className="bg-image" label={label} url={upload(image)} />
           {playing ? (
             <iframe
               src={`https://www.youtube.com/embed/${id}?autoplay=1`}

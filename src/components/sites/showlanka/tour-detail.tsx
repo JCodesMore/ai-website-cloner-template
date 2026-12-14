@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +16,7 @@ import {
 } from "./icons";
 import { upload } from "./site-link";
 import { tourIntro } from "./subpage-parts";
+import { SiteImg } from "./media";
 
 const TourMap = dynamic(() => import("./tour-map").then((m) => m.TourMap), { ssr: false });
 
@@ -33,7 +33,7 @@ function TourImages({ tour }: { tour: Tour }) {
   return (
     <div className="post-image-container">
       {images.map((src, i) => (
-        <img key={`${src}-${i}`} src={upload(src)} alt={i === 0 ? tour.title : ""} className={i === active ? "active" : undefined} />
+        <SiteImg key={`${src}-${i}`} src={upload(src)} alt={i === 0 ? tour.title : ""} className={i === active ? "active" : undefined} />
       ))}
     </div>
   );

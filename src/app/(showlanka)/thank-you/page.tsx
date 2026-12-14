@@ -3,12 +3,10 @@ import Link from "next/link";
 import { CheckCircle2, Mail, MessageCircle, Phone } from "lucide-react";
 import { ENQUIRY_EMAIL } from "@/components/sites/showlanka/enquiry";
 import { ThankYouConversion } from "@/components/sites/showlanka/thank-you-conversion";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = {
-  title:
-    "Thanks for Reaching Out to Show Lanka Tours | We Received Your Sri Lanka Holiday Enquiry and Our Local Team Will Be in Touch to Help Plan Your Trip",
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = (): Promise<Metadata> =>
+  pageMetadata("/thank-you", undefined, { robots: { index: false, follow: false } });
 
 const steps = [
   {

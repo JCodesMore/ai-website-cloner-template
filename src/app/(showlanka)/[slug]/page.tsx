@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BonanzaPopup } from "@/components/sites/showlanka/bonanza";
 import { NewsDetail } from "@/components/sites/showlanka/news-detail";
-import { PackageCard, tourIntro } from "@/components/sites/showlanka/subpage-parts";
+import { newsSeo, tourSeo } from "@/components/sites/showlanka/content/seo";
+import { PackageCard } from "@/components/sites/showlanka/subpage-parts";
 import { TourDetail } from "@/components/sites/showlanka/tour-detail";
 import { getNewsItem, getTour, getTours } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/server/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -13,19 +15,9 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const tour = await getTour(slug);
-  if (tour) {
-    return {
-      title: `${tour.title} in Sri Lanka: Explore the Route, Discover the Highlights and Plan Your Holiday With Local Travel Support | Show Lanka Tours`,
-      description: tourIntro(tour),
-    };
-  }
+  if (tour) return pageMetadata(`/${slug}`, tourSeo(tour));
   const item = await getNewsItem(slug);
-  if (item) {
-    return {
-      title: `Sri Lanka Travel News: ${item.title}. Find Destination Updates, Holiday Ideas and Local Insights for Planning Your Island Trip | Show Lanka Tours`,
-      description: item.summary[0],
-    };
-  }
+  if (item) return pageMetadata(`/${slug}`, newsSeo(item));
   return {};
 }
 

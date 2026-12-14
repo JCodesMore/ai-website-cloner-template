@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
 
   let origin = { visitor: null as string | null, source: "", referrer: "", landingPage: "" };
   try {
-    origin = sessionOrigin(ip, h.get("user-agent") ?? "");
+    origin = await sessionOrigin(ip, h.get("user-agent") ?? "");
   } catch {}
   const input: EnquiryInput = {
     name,
@@ -65,13 +65,13 @@ export async function POST(request: NextRequest) {
   // Without a database the enquiry is still emailed, just not stored.
   let id: number | null = null;
   try {
-    id = createEnquiry(input);
+    id = await createEnquiry(input);
   } catch (err) {
     console.warn("[enquiry] database unavailable, email only:", err);
   }
   after(async () => {
     const [sent] = await Promise.all([sendEnquiryEmail(id, input), sendThankYouEmail(input)]);
-    if (sent && id !== null) markEmailSent(id);
+    if (sent && id !== null) await markEmailSent(id).catch((err) => console.warn("[enquiry]", err));
   });
   return Response.json({ ok: true });
 }

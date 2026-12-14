@@ -5,8 +5,9 @@ import { toursPage } from "@/components/sites/showlanka/content/pages";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
 import { ToursList } from "@/components/sites/showlanka/tours-list";
 import { getTours } from "@/lib/server/content";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = { title: toursPage.seoTitle, description: toursPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/sri-lanka-tours");
 
 export default async function ToursPage() {
   const tours = await getTours();

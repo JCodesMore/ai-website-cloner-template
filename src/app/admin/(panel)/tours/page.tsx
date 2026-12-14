@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Tours" };
 
 export default async function ToursAdminPage({ searchParams }: PageProps<"/admin/tours">) {
   const sp = await searchParams;
-  const entries = adminTours();
+  const entries = await adminTours();
   const saved = typeof sp.saved === "string" ? entries.find((e) => e.item.slug === sp.saved) : undefined;
 
   return (

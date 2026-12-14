@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const h = request.headers;
   // Analytics is best-effort: no database → drop the pageview.
   try {
-    recordPageview({
+    await recordPageview({
       path,
       referrerHost,
       utmSource: text(body.utm_source),
@@ -36,6 +36,8 @@ export async function POST(request: NextRequest) {
       ua,
       ip: h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "",
     });
-  } catch {}
+  } catch (err) {
+    console.warn("[track] pageview not saved:", err);
+  }
   return new Response(null, { status: 204 });
 }

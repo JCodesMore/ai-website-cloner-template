@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 import type { NewsItem } from "./content/types";
 import { SOURCE } from "./data";
 import { upload } from "./site-link";
+import { SiteImg } from "./media";
 
 /** Single news post. Shows a summary and links to the full article on showlanka.com. */
 export function NewsDetail({ item }: { item: NewsItem }) {
@@ -9,7 +9,7 @@ export function NewsDetail({ item }: { item: NewsItem }) {
     <article className="post-page-content">
       {item.hero && (
         <div className="post-image-container">
-          <img src={upload(item.hero)} alt={item.title} className="active" />
+          <SiteImg src={upload(item.hero)} alt={item.title} className="active" />
         </div>
       )}
       <div className="container">

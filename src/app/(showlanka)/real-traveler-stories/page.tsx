@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { storiesPage } from "@/components/sites/showlanka/content/pages";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
 import { VideoCard } from "@/components/sites/showlanka/video-card";
+import { pageMetadata } from "@/lib/server/seo";
 
-export const metadata: Metadata = { title: storiesPage.seoTitle, description: storiesPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/real-traveler-stories");
 
 export default function StoriesPage() {
   return (

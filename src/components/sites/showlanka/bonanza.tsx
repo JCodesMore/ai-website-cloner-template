@@ -1,11 +1,11 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { coupons } from "./content/pages";
 import { CircleXmarkIcon } from "./icons";
 import { upload } from "./site-link";
+import { SiteImg } from "./media";
 
 function useItemsPerView() {
   const [perView, setPerView] = useState(3);
@@ -32,7 +32,7 @@ export function BonanzaCarousel() {
       <div className="bonanza-track" style={{ transform: `translateX(-${(index * 100) / perView}%)` }}>
         {loop.map((src, i) => (
           <div key={i} aria-hidden={i < index || i >= index + perView}>
-            <img src={upload(src)} alt="Our coupons" width={300} height={600} loading="lazy" />
+            <SiteImg src={upload(src)} alt="Our coupons" width={300} height={600} loading="lazy" />
           </div>
         ))}
       </div>

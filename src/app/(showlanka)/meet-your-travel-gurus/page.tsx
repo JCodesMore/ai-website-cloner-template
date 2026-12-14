@@ -3,8 +3,10 @@ import { guides, gurusPage } from "@/components/sites/showlanka/content/pages";
 import { upload } from "@/components/sites/showlanka/site-link";
 import { SubPageHero } from "@/components/sites/showlanka/subpage-parts";
 import { TeamSection } from "@/components/sites/showlanka/team-cards";
+import { pageMetadata } from "@/lib/server/seo";
+import { BgImage } from "@/components/sites/showlanka/media";
 
-export const metadata: Metadata = { title: gurusPage.seoTitle, description: gurusPage.description };
+export const generateMetadata = (): Promise<Metadata> => pageMetadata("/meet-your-travel-gurus");
 
 export default function GurusPage() {
   const { support } = gurusPage;
@@ -45,12 +47,7 @@ export default function GurusPage() {
             {guides.map((g) => (
               <article key={g.image} className="col-lg-4 col-12 threecol-container">
                 <div className="row threecol-inner flex flex-1">
-                  <div
-                    className="col-12 bg-image-container"
-                    role="img"
-                    aria-label={g.name}
-                    style={{ backgroundImage: `url('${upload(g.image)}')` }}
-                  />
+                  <BgImage className="col-12 bg-image-container" label={g.name} url={upload(g.image)} />
                   <div className="col-12 text-content">
                     <h3>{g.name}</h3>
                     <ul>

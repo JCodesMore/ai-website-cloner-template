@@ -7,6 +7,7 @@ import { PlayIcon } from "./icons";
 import { TripadvisorBadge } from "./tripadvisor-badge";
 import type { TourRadarSummary } from "./tourradar-types";
 import { TourRadarWidget } from "./tourradar-widget";
+import { BgImage } from "./media";
 
 const VIDEO_ID = "Szkym8CIPes";
 const VIDEO_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}&list=PLglAFGJWHrBducvofQ0pYZ9lj8-SpQA2D`;
@@ -19,12 +20,7 @@ function VideoReview() {
       <h4>Visual Chronicles: Narratives of Adventure in Motion</h4>
       <div className="video-container">
         <div className="video-inner-wrapper">
-          <div
-            className="bg-image"
-            role="img"
-            aria-label="Happy customer"
-            style={{ backgroundImage: `url('${ASSETS}/images/review-pic.png')` }}
-          />
+          <BgImage className="bg-image" label="Happy customer" url={`${ASSETS}/images/review-pic.png`} />
           {playing ? (
             <iframe
               src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1`}
