@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Website Clone",
-  description: "Pixel-perfect website clone",
+  title: "Linear — Independent Homepage Recreation",
+  description: "An independent educational recreation of the Linear homepage.",
 };
 
 export default function RootLayout({
