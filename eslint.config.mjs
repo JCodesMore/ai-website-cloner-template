@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Downloaded source evidence and site assets are not project code.
+    "docs/**",
+    "public/**",
   ]),
 ]);
 
