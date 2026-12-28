@@ -1,240 +1,101 @@
 import Link from "next/link";
 import WirecutterHeader from "@/components/sites/wirecutter/wirecutter-header";
 
-type Story = {
-  title: string;
-  detail?: string;
-  date?: string;
-  slug?: string;
-};
-
-const latestStories: Story[] = [
-  { title: "Elevador de WC: medidas y altura 6, 10 o 15 cm", date: "CasaSegura", slug: "elevador-wc-medidas" },
-  { title: "Barras de apoyo: sin taladrar o atornilladas", date: "CasaSegura", slug: "barras-ventosa-vs-atornilladas" },
-  { title: "Andador: el ancho de puerta que decide si pasa", date: "CasaSegura", slug: "andador-ancho-puerta" },
+const latest = [
+  { category: "Kitchen", title: "The best coffee grinder", detail: "A consistent grind for better coffee at home.", href: "/reviews/best-coffee-grinder/" },
+  { category: "Home", title: "The best air purifiers", detail: "What to know before choosing a purifier.", href: "/reviews/best-coffee-grinder/" },
+  { category: "Tech", title: "Our favorite everyday headphones", detail: "Comfortable picks for work, travel, and home.", href: "/reviews/best-coffee-grinder/" },
 ];
 
-const relatedStories = [
-  { title: "¿Magnifica o Philips? El coste a 3 años", href: "/guias/magnifica-vs-philips-3300/" },
-  { title: "Deshumidificadores: litros por metros cuadrados", href: "/guias/deshumidificador-tamano/" },
-  { title: "Purificadores de aire: Wirecutter", href: "https://www.nytimes.com/wirecutter/" },
-];
-
-const quickGuides = [
-  { title: "Elevador de WC", detail: "Mide la taza y la altura antes de elegir.", slug: "elevador-wc-medidas" },
-  { title: "Cafeteras", detail: "Compara el coste a tres años, no solo el precio de compra.", slug: "magnifica-vs-philips-3300" },
-  { title: "Deshumidificadores", detail: "Los litros nominales no son los litros de casa.", slug: "deshumidificador-tamano" },
-];
-
-const guideSections: { id: string; title: string; articles: Story[] }[] = [
+const departments = [
   {
-    id: "seguridad",
-    title: "Seguridad en casa",
-    articles: [
-      { title: "Elevador de WC: medidas y altura 6, 10 o 15 cm", detail: "Comprueba las cotas de tu taza, la altura final y la carga publicada.", slug: "elevador-wc-medidas" },
-      { title: "Barras de apoyo: sin taladrar o atornilladas", detail: "Distingue apoyo de equilibrio y fijación para cargar peso.", slug: "barras-ventosa-vs-atornilladas" },
-      { title: "Andador: el ancho de puerta que decide si pasa", detail: "Resta el ancho del andador al paso libre real de tu puerta.", slug: "andador-ancho-puerta" },
-    ],
+    title: "Kitchen",
+    items: ["The best coffee grinder", "Cookware we recommend", "Tools for easier weeknight meals"],
   },
   {
-    id: "cafe",
-    title: "Café",
-    articles: [
-      { title: "Coste por taza de café: grano contra cápsulas", detail: "Cuentas con dosis, precios y mantenimiento desglosados.", slug: "coste-por-cafe" },
-      { title: "De’Longhi Magnifica vs Philips 3300", detail: "Compara el coste a tres años y el sistema de leche.", slug: "magnifica-vs-philips-3300" },
-      { title: "¿Cabe la cafetera en tu encimera?", detail: "Mide fondo, altura libre y el recorrido del depósito.", slug: "cafetera-encimera-medidas" },
-    ],
+    title: "Home & Garden",
+    items: ["The best air purifiers", "A better way to clean", "Comfortable upgrades for your home"],
   },
   {
-    id: "humedad",
-    title: "Humedad",
-    articles: [
-      { title: "Deshumidificador: litros por metros cuadrados", detail: "Calcula la capacidad orientativa según superficie y humedad.", slug: "deshumidificador-tamano" },
-      { title: "Humedad en casa: condensación o filtración", detail: "Diagnostica el origen antes de comprar un aparato.", slug: "humedad-casa-diagnostico" },
-      { title: "Códigos de error del deshumidificador", detail: "Consulta los códigos según marca, modelo y manual.", slug: "codigos-error-deshumidificador" },
-    ],
+    title: "Tech",
+    items: ["The best headphones", "Useful tech for working from home", "Chargers and accessories worth buying"],
   },
 ];
 
-function ImageSpace({ className = "" }: { className?: string }) {
-  return <div className={`image-space ${className}`} aria-hidden="true" />;
-}
-
-function SectionRule({ children }: { children: React.ReactNode }) {
-  return <h2 className="section-rule">{children}</h2>;
-}
-
-function LatestRail() {
-  return (
-    <aside className="latest-rail" aria-label="Las últimas guías">
-      <ImageSpace className="rail-photo" />
-      <a className="rail-feature" href="#feature">
-        <strong>Menos ruido, más criterio. Est. 2026</strong>
-        <span>22 guías, calculadoras con entradas editables y precios con fecha en cada ficha.</span>
-      </a>
-      <SectionRule>Las últimas guías</SectionRule>
-      <ul className="latest-list">
-        {latestStories.map((story) => (
-          <li key={story.title}>
-            <a href={story.slug ? `/guias/${story.slug}/` : "#latest"}><strong>{story.title}</strong><span>{story.date}</span></a>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
-function HeroStory() {
-  return (
-    <article className="hero-story" id="feature">
-      <a className="hero-image-link" href="#feature" aria-label="CasaSegura Medida: medir primero, comprar después">
-        <div className="contact-sheet" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, index) => <span className="image-space" key={index} />)}
-        </div>
-      </a>
-      <div className="hero-copy">
-        <h1><a href="#feature">Medir primero. Comprar después.</a></h1>
-        <p className="byline">CasaSegura Medida · Guía 2026</p>
-        <p className="hero-deck">Una casa más cómoda no empieza con una compra. Empieza con las preguntas correctas. Mide tu espacio, revisa los datos y elige lo que encaja.</p>
-        <div className="related-block">
-          <h2>Guías relacionadas</h2>
-          <ul>
-            {relatedStories.map((story) => <li key={story.title}><a href={story.href} target={story.href.startsWith("http") ? "_blank" : undefined} rel={story.href.startsWith("http") ? "noreferrer" : undefined}>{story.title}</a></li>)}
-          </ul>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function DealsRail() {
-  return (
-    <aside className="deals-rail" id="deals" aria-label="Guías para empezar">
-      <SectionRule>Empieza por medir</SectionRule>
-      <p className="rail-intro">Tres decisiones, tres medidas para comprar con criterio.</p>
-      <ul className="deal-list">
-        {quickGuides.map((guide) => (
-          <li className="deal-item" key={guide.title}>
-            <a href={`/guias/${guide.slug}/`} className="deal-image-link" aria-label={`Abrir guía: ${guide.title}`}><ImageSpace className="deal-image" /></a>
-            <a href={`/guias/${guide.slug}/`} className="deal-title">{guide.title}</a>
-            <p className="deal-price">{guide.detail}</p>
-            <p className="deal-shipping"><a href={`/guias/${guide.slug}/`}>Leer la guía ↗</a></p>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
-function GuideSection({ id, title, articles }: { id: string; title: string; articles: Story[] }) {
-  return (
-    <section className="guide-section" id={id}>
-      <div className="guide-heading">
-        <SectionRule>{title}</SectionRule>
-        <a href={`/categoria/${id}/`} className="see-all">Ver todas <span aria-hidden="true">›</span></a>
-      </div>
-      <div className="guide-grid">
-        {articles.map((article) => (
-          <article className="guide-card" key={article.title}>
-            <a href={article.slug ? `/guias/${article.slug}/` : `/categoria/${id}/`} className="guide-image-link" aria-label={article.title}><ImageSpace className="guide-image" /></a>
-            <div className="guide-card-copy">
-              <p className="eyebrow">Guía CasaSegura Medida</p>
-              <h3><a href={article.slug ? `/guias/${article.slug}/` : `/categoria/${id}/`}>{article.title}</a></h3>
-              <p>{article.detail}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function GiftFinder() {
-  return (
-    <section className="gift-finder" id="gift-finder" aria-labelledby="gift-finder-title">
-      <div className="gift-finder-copy">
-        <p className="eyebrow">Menos ruido, más criterio</p>
-        <h2 id="gift-finder-title">Dos preguntas. Un buen comienzo.</h2>
-        <p>Encuentra una guía para lo que quieres mejorar en casa: baño y movilidad, café o humedad.</p>
-      </div>
-      <form action="/guias/" method="get" role="search" className="gift-finder-form">
-        <label htmlFor="gift-query">¿Qué te gustaría mejorar?</label>
-        <div className="gift-input-wrap">
-          <input id="gift-query" name="query" type="search" placeholder="Por ejemplo: ancho de puerta, café, humedad…" />
-          <button type="submit" aria-label="Encontrar una guía">Ver guías <span aria-hidden="true">›</span></button>
-        </div>
-        <p>Guías con medidas y entradas editables.</p>
-      </form>
-    </section>
-  );
-}
-
-function NewsletterBand() {
-  return (
-    <section className="newsletter-band" id="store">
-      <div>
-        <p className="eyebrow">Gratis · Imprimible</p>
-        <h2>La lista de medidas antes de comprar.</h2>
-        <p>WC, puerta, plato de ducha, cama y humedad: mide con calma y compra solo lo que encaja.</p>
-      </div>
-      <Link className="newsletter-link" href="/lista-de-medidas/">Ver e imprimir la lista <span aria-hidden="true">›</span></Link>
-    </section>
-  );
+function ImageSpace({ label = "Image space", className = "" }: { label?: string; className?: string }) {
+  return <div className={`wc-image-space ${className}`} role="img" aria-label={label}><span>{label}</span></div>;
 }
 
 export default function WirecutterHome() {
   return (
-    <div className="wirecutter-site" id="top">
+    <div className="wc-site">
       <WirecutterHeader />
-      <main id="content">
-        <div className="disclosure page-width">
-          <p>Precios con fecha, medidas claras y método declarado en cada guía. <Link href="/metodo/">Así trabajamos <span aria-hidden="true">›</span></Link></p>
-        </div>
-        <div className="front-page-grid page-width">
-          <LatestRail />
-          <HeroStory />
-          <DealsRail />
-        </div>
-        <div className="below-fold page-width">
-          <GiftFinder />
-          <div className="latest-section" id="latest">
-            <div className="guide-heading">
-              <SectionRule>Más de Wirecutter</SectionRule>
-              <a href="https://www.nytimes.com/wirecutter/" className="see-all" target="_blank" rel="noreferrer">Todas las guías <span aria-hidden="true">›</span></a>
+      <main id="content" className="wc-width">
+        <div className="wc-ed-note">Independent reviews, tested for real life. <Link href="/reviews/best-coffee-grinder/">How we test <span aria-hidden="true">›</span></Link></div>
+        <div className="wc-front-grid">
+          <aside className="wc-latest" aria-labelledby="wc-latest-title">
+            <h2 id="wc-latest-title" className="wc-rule-heading">The latest</h2>
+            {latest.map((story) => (
+              <article className="wc-latest-item" key={story.title}>
+                <span>{story.category}</span>
+                <h3><Link href={story.href}>{story.title}</Link></h3>
+                <p>{story.detail}</p>
+              </article>
+            ))}
+          </aside>
+          <article className="wc-lead">
+            <Link href="/reviews/best-coffee-grinder/" className="wc-lead-photo-link" aria-label="Read our coffee grinder guide">
+              <div className="wc-contact-sheet"><ImageSpace label="Lead story image" /><ImageSpace label="Testing image" /><ImageSpace label="Product image" /><ImageSpace label="Detail image" /></div>
+            </Link>
+            <div className="wc-lead-copy">
+              <span className="wc-kicker">The Wirecutter guide</span>
+              <h1><Link href="/reviews/best-coffee-grinder/">The best coffee grinder</Link></h1>
+              <p className="wc-byline">By the Wirecutter staff <span aria-hidden="true">·</span> Updated today</p>
+              <p className="wc-deck">After comparing the details that matter, we found dependable picks for making better coffee at home.</p>
+              <div className="wc-related"><strong>In this guide</strong><Link href="/reviews/best-coffee-grinder/">Our pick, other good options, and how we tested</Link></div>
             </div>
-            <div className="guide-grid latest-cards">
-              {[
-                { title: "Los mejores purificadores de aire", detail: "Wirecutter señala que los modelos de lujo no rinden necesariamente mejor." },
-                { title: "Los mejores frigoríficos: espacio y funciones", detail: "Una guía de Wirecutter para elegir entre modelos grandes y opciones sencillas." },
-                { title: "Sillas de coche ligeras para viajar con niños", detail: "Wirecutter probó 25 sillas pensando en los viajes." },
-                { title: "Los mejores sistemas Wi-Fi mesh", detail: "Una red mesh puede mejorar la cobertura en los rincones de casa." },
-                { title: "Los mejores escurridores de platos", detail: "Wirecutter destaca el equilibrio entre capacidad y funciones." },
-                { title: "Comederos para pájaros con cámara", detail: "Cámaras que capturan visitas y ayudan a identificar especies." },
-              ].map((story) => (
-                <article className="guide-card" key={story.title}>
-                  <a href="https://www.nytimes.com/wirecutter/" className="guide-image-link" aria-label={`Abrir Wirecutter: ${story.title}`} target="_blank" rel="noreferrer"><ImageSpace className="guide-image" /></a>
-                  <div className="guide-card-copy">
-                    <p className="eyebrow">Wirecutter · Selección reciente</p>
-                    <h3><a href="https://www.nytimes.com/wirecutter/" target="_blank" rel="noreferrer">{story.title}</a></h3>
-                    <p>{story.detail}</p>
-                  </div>
+          </article>
+          <aside className="wc-side-pick" aria-labelledby="wc-side-title">
+            <h2 id="wc-side-title" className="wc-rule-heading">Our top picks</h2>
+            <Link href="/reviews/best-coffee-grinder/" className="wc-side-image"><ImageSpace label="Coffee grinder image" /></Link>
+            <span className="wc-kicker">Kitchen</span>
+            <h3><Link href="/reviews/best-coffee-grinder/">The best coffee grinder</Link></h3>
+            <p>A reliable choice for a great cup, day after day.</p>
+            <Link href="/reviews/best-coffee-grinder/" className="wc-text-link">Read the review <span aria-hidden="true">›</span></Link>
+          </aside>
+        </div>
+
+        <section className="wc-section" aria-labelledby="wc-popular-title">
+          <div className="wc-section-title"><h2 id="wc-popular-title">What to buy right now</h2><Link href="/reviews/best-coffee-grinder/">See all reviews <span aria-hidden="true">›</span></Link></div>
+          <div className="wc-card-row">
+            {latest.map((story) => (
+              <article className="wc-card" key={story.title}>
+                <Link href={story.href}><ImageSpace label={`${story.category} story image`} /></Link>
+                <span className="wc-kicker">{story.category}</span>
+                <h3><Link href={story.href}>{story.title}</Link></h3>
+                <p>{story.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {departments.map((department) => (
+          <section className="wc-section" id={department.title === "Kitchen" ? "kitchen" : department.title === "Home & Garden" ? "home-garden" : "tech"} key={department.title}>
+            <div className="wc-section-title"><h2>{department.title}</h2><Link href="/reviews/best-coffee-grinder/">All {department.title} guides <span aria-hidden="true">›</span></Link></div>
+            <div className="wc-card-row">
+              {department.items.map((title, index) => (
+                <article className="wc-card" key={title}>
+                  <Link href="/reviews/best-coffee-grinder/"><ImageSpace label={`${department.title} guide image ${index + 1}`} /></Link>
+                  <span className="wc-kicker">{department.title}</span>
+                  <h3><Link href="/reviews/best-coffee-grinder/">{title}</Link></h3>
+                  <p>Expert advice and considered recommendations for everyday life.</p>
                 </article>
               ))}
             </div>
-          </div>
-          <div className="department-sections">
-            {guideSections.map((section) => <GuideSection key={section.id} {...section} />)}
-          </div>
-          <NewsletterBand />
-        </div>
+          </section>
+        ))}
       </main>
-      <footer className="site-footer">
-        <div className="page-width footer-content">
-          <Link className="wordmark footer-wordmark" href="#top"><span className="wordmark-mark" aria-hidden="true">C</span><span>CasaSegura Medida</span></Link>
-          <p>Medir primero. Comprar después.</p>
-          <Link href="/metodo/">Nuestro método</Link>
-        </div>
-      </footer>
+      <footer className="wc-footer"><div className="wc-width"><Link className="wc-footer-logo" href="/">Wirecutter</Link><p>Independent product reviews and buying advice.</p><span>Illustrative design replica. Image areas are reserved for your own assets.</span></div></footer>
     </div>
   );
 }

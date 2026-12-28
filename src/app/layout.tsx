@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CasaSegura Medida | Medir primero. Comprar después.",
+  title: "Wirecutter — Product reviews and buying advice",
   description:
-    "Guías para elegir productos del hogar con medidas claras, calculadoras editables y precios verificados en España.",
+    "Independent product reviews, recommendations, and buying advice for the things you use every day.",
 };
 
 export default function RootLayout({
@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="es"
+      lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full bg-background antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

@@ -5,32 +5,24 @@ import Link from "next/link";
 import { Menu, Search, X } from "lucide-react";
 
 const sections = [
-  { label: "Inicio", href: "/" },
-  { label: "Seguridad en casa", href: "/categoria/seguridad/" },
-  { label: "Café", href: "/categoria/cafe/" },
-  { label: "Humedad", href: "/categoria/humedad/" },
-  { label: "Todas las guías", href: "/guias/" },
-  { label: "Método", href: "/metodo/" },
-  { label: "Datos", href: "/datos/" },
-  { label: "Lista de medidas", href: "/lista-de-medidas/" },
+  { label: "Home", href: "/" },
+  { label: "Kitchen", href: "/#kitchen" },
+  { label: "Home & Garden", href: "/#home-garden" },
+  { label: "Tech", href: "/#tech" },
+  { label: "Sleep", href: "/#sleep" },
+  { label: "Style", href: "/#style" },
+  { label: "Outdoors", href: "/#outdoors" },
+  { label: "Travel", href: "/#travel" },
+  { label: "Deals", href: "/#deals" },
 ];
 
-function FinderSearch({ mobile = false }: { mobile?: boolean }) {
+function SearchForm({ mobile = false }: { mobile?: boolean }) {
   return (
-    <form className={`finder-search${mobile ? " finder-search-mobile" : ""}`} action="/guias/" method="get" role="search">
+    <form className={`finder-search${mobile ? " finder-search-mobile" : ""}`} action="/reviews/best-coffee-grinder/" method="get" role="search">
       <Search aria-hidden="true" className="finder-search-icon" />
-      <label className="sr-only" htmlFor={mobile ? "finder-mobile" : "finder-desktop"}>
-        Busca una guía de CasaSegura
-      </label>
-      <input
-        id={mobile ? "finder-mobile" : "finder-desktop"}
-        name="query"
-        type="search"
-        placeholder={mobile ? "Busca una guía" : "Busca una guía   ¿Qué medidas necesito?"}
-      />
-      <button type="submit" aria-label="Buscar guías de CasaSegura">
-        <span className="sr-only">Buscar</span>
-      </button>
+      <label className="sr-only" htmlFor={mobile ? "wirecutter-mobile-search" : "wirecutter-search"}>Search Wirecutter</label>
+      <input id={mobile ? "wirecutter-mobile-search" : "wirecutter-search"} name="query" type="search" placeholder={mobile ? "Search reviews" : "Search reviews, products, and more"} />
+      <button type="submit" aria-label="Search reviews"><span className="sr-only">Search</span></button>
     </form>
   );
 }
@@ -39,43 +31,22 @@ export default function WirecutterHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="site-header">
-      <a className="skip-link" href="#content">Saltar al contenido</a>
+    <header className="site-header wirecutter-header">
+      <a className="skip-link" href="#content">Skip to content</a>
       <div className="masthead page-width">
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          aria-label={menuOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
+        <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((open) => !open)}>
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
-        <Link className="wordmark" href="/" aria-label="CasaSegura Medida, inicio">
-          <span className="wordmark-mark" aria-hidden="true">C</span>
-          <span>CasaSegura Medida</span>
-        </Link>
-        <FinderSearch />
-        <div className="account-links">
-          <Link href="/metodo/">Nuestro método</Link>
-          <Link className="login-link" href="/lista-de-medidas/">Medir ahora</Link>
-        </div>
-        <Link className="mobile-login" href="/lista-de-medidas/">Medir</Link>
+        <Link className="wordmark" href="/" aria-label="Wirecutter home">Wirecutter</Link>
+        <SearchForm />
+        <div className="account-links"><Link href="/reviews/best-coffee-grinder/">Our picks</Link><Link className="login-link" href="/reviews/best-coffee-grinder/">Subscribe</Link></div>
+        <Link className="mobile-login" href="/reviews/best-coffee-grinder/">Picks</Link>
       </div>
-      <nav className="category-nav page-width" aria-label="Secciones de CasaSegura Medida">
-        {sections.map((section) => (
-          <Link href={section.href} key={section.label}>{section.label}</Link>
-        ))}
-      </nav>
+      <nav className="category-nav page-width" aria-label="Wirecutter sections">{sections.map((section) => <Link href={section.href} key={section.label}>{section.label}</Link>)}</nav>
       <div className={`mobile-navigation${menuOpen ? " is-open" : ""}`} id="mobile-navigation" hidden={!menuOpen}>
-        <nav aria-label="Secciones de CasaSegura Medida">
-          {sections.map((section) => (
-            <Link href={section.href} key={section.label} onClick={() => setMenuOpen(false)}>{section.label}</Link>
-          ))}
-        </nav>
+        <nav aria-label="Wirecutter sections">{sections.map((section) => <Link href={section.href} key={section.label} onClick={() => setMenuOpen(false)}>{section.label}</Link>)}</nav>
       </div>
-      <div className="mobile-search page-width"><FinderSearch mobile /></div>
+      <div className="mobile-search page-width"><SearchForm mobile /></div>
     </header>
   );
 }
