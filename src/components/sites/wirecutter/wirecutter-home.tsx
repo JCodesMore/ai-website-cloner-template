@@ -2,6 +2,7 @@ import Link from "next/link";
 import WirecutterHeader from "@/components/sites/wirecutter/wirecutter-header";
 
 const latest = [
+  { category: "Kitchen", title: "The best refrigerator", detail: "What to know when choosing a refrigerator for your home.", href: "/reviews/the-best-refrigerator/" },
   { category: "Kitchen", title: "The best coffee grinder", detail: "A consistent grind for better coffee at home.", href: "/reviews/best-coffee-grinder/" },
   { category: "Home", title: "The best air purifiers", detail: "What to know before choosing a purifier.", href: "/reviews/best-coffee-grinder/" },
   { category: "Tech", title: "Our favorite everyday headphones", detail: "Comfortable picks for work, travel, and home.", href: "/reviews/best-coffee-grinder/" },
