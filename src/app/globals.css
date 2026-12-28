@@ -149,7 +149,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .latest-rail { grid-column: 1; }
   .deals-rail { grid-column: 2; }
   .deal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .deal-item:last-child { display: none; }
   .deal-image { aspect-ratio: 1.5 / 1; }
 }
 
@@ -193,7 +192,6 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .deals-rail { order: 2; width: 100%; }
   .deals-rail .section-rule { margin-top: 0; }
   .deal-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .deal-item:last-child { display: none; }
   .deal-image { aspect-ratio: 1.2 / 1; }
   .below-fold { padding-top: 34px; }
   .gift-finder { grid-template-columns: 1fr; gap: 22px; margin-bottom: 39px; padding: 23px 0 27px; }
@@ -214,4 +212,32 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   .newsletter-link { font-size: 12px; }
   .footer-content { min-height: 115px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 8px; padding-block: 18px; }
   .footer-content p { margin: 0; }
+}
+
+.casa-breadcrumb { padding-top: 18px; color: var(--quiet); font-size: 12px; }
+.casa-page-layout { display: grid; grid-template-columns: minmax(180px, 0.6fr) minmax(0, 1.4fr); gap: 34px; align-items: start; padding-top: 22px; padding-bottom: 52px; }
+.casa-page-image { width: 100%; aspect-ratio: 4 / 3; }
+.casa-article { min-width: 0; }
+.casa-prose { color: var(--foreground); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.casa-prose h1 { margin: 0 0 14px; font-size: clamp(32px, 4vw, 46px); font-weight: 850; letter-spacing: -1.4px; line-height: 1.08; text-wrap: balance; }
+.casa-prose h2 { margin: 34px 0 12px; border-top: 2px solid var(--foreground); padding-top: 8px; font-family: var(--font-serif); font-size: 27px; font-weight: 400; letter-spacing: -0.7px; line-height: 1.2; }
+.casa-prose h3 { margin: 26px 0 10px; font-size: 20px; font-weight: 780; letter-spacing: -0.45px; line-height: 1.25; }
+.casa-prose p { margin: 0 0 16px; line-height: 1.6; }
+.casa-prose a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.casa-prose ul, .casa-prose ol { margin: 0 0 20px; padding-left: 24px; }
+.casa-prose li { margin-bottom: 8px; }
+.casa-prose blockquote { margin: 22px 0; border-left: 3px solid var(--brand-blue); padding: 4px 0 4px 16px; color: var(--quiet); }
+.casa-prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 20px 0 26px; font-size: 13px; }
+.casa-prose th, .casa-prose td { min-width: 110px; border-bottom: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+.casa-prose th { border-top: 2px solid var(--foreground); font-weight: 750; }
+.casa-source { margin-top: 28px; color: var(--quiet); font-size: 11px; }
+
+@media (max-width: 600px) {
+  .casa-breadcrumb { padding-top: 16px; }
+  .casa-page-layout { display: flex; flex-direction: column; gap: 22px; padding-top: 16px; padding-bottom: 34px; }
+  .casa-page-image { aspect-ratio: 1.6 / 1; }
+  .casa-prose { font-size: 14px; }
+  .casa-prose h1 { font-size: 34px; }
+  .casa-prose h2 { margin-top: 28px; font-size: 24px; }
+  .casa-prose h3 { font-size: 18px; }
 }
